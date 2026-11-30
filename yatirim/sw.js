@@ -1,6 +1,6 @@
 // Yatırımlar uygulaması: çevrimdışı çalışma (yalnızca uygulama kabuğu).
 // Kayıtlar burada değil; telefonda (localStorage) ve gizli depoda tutulur.
-const CACHE = 'yatirim-v7';
+const CACHE = 'yatirim-v9';
 const FILES = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {

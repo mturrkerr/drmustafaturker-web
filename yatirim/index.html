@@ -175,9 +175,22 @@
         }
 
         // ---------- Hesap (ağırlıklı ortalama maliyet) ----------
+        // Aynı gün içinde önce alışlar, sonra satışlar sayılır.
+        var YON_SIRA = { al: 0, gelir: 1, sat: 2 };
+        function sirala(x, y) { return x.tarih < y.tarih ? -1 : x.tarih > y.tarih ? 1 : (YON_SIRA[x.yon] - YON_SIRA[y.yon]) || ((x.upd || 0) - (y.upd || 0)); }
+        // Bir değişiklik sonrası herhangi bir tarihte elde olandan fazla satış oluyor mu? Oluyorsa ilk sorunlu satışı döndürür.
+        function fazlaSatis(liste, varlik) {
+            var k = key(varlik), adet = 0, hata = null;
+            liste.filter(function (t) { return !t.sil && key(t.varlik) === k && t.yon !== 'gelir'; }).sort(sirala).forEach(function (t) {
+                if (hata) return;
+                if (t.yon === 'al') adet += t.adet;
+                else { if (t.adet > adet + 1e-9) hata = { t: t, eldeki: Math.max(adet, 0) }; adet -= t.adet; }
+            });
+            return hata;
+        }
         function compute() {
             var pos = {};
-            live().slice().sort(function (x, y) { return x.tarih < y.tarih ? -1 : x.tarih > y.tarih ? 1 : (x.upd || 0) - (y.upd || 0); }).forEach(function (t) {
+            live().slice().sort(sirala).forEach(function (t) {
                 var k = key(t.varlik);
                 var p = pos[k] || (pos[k] = { key: k, ad: t.varlik, tur: t.tur, adet: 0, maliyet: 0, gerceklesen: 0, gelir: 0, alinan: 0, sonFiyat: 0, sonTarih: '', uyari: '' });
                 if (t.tur) p.tur = t.tur;
@@ -308,7 +321,11 @@
             var acik = c.list.filter(function (p) { return p.adet > 1e-9; }).sort(function (a, b) { return b.deger - a.deger; });
             var kapali = c.list.filter(function (p) { return p.adet <= 1e-9; }).sort(function (a, b) { return a.ad.localeCompare(b.ad, 'tr'); });
             var getiri = T.maliyet > 0 ? T.acik / T.maliyet * 100 : NaN;
-            var h = '<div class="card"><div class="kpis">' +
+            var hatali = c.list.filter(function (p) { return p.uyari; });
+            var h = hatali.length ? '<div class="card" style="border:2px solid var(--down)"><h2 style="color:var(--down)">Düzeltilmesi gereken kayıt</h2><ul class="assets">' + hatali.map(function (p) {
+                return '<li data-k="' + esc(p.key) + '"><div class="l"><b>' + esc(p.ad) + '</b><small class="neg">' + esc(p.uyari) + ' Düzeltmek için dokunun.</small></div></li>';
+            }).join('') + '</ul></div>' : '';
+            h += '<div class="card"><div class="kpis">' +
                 '<div class="kpi big"><small>Portföy değeri</small><b>' + tl(T.deger) + '</b></div>' +
                 '<div class="kpi"><small>Maliyet (eldekiler)</small><b>' + tl(T.maliyet) + '</b></div>' +
                 '<div class="kpi"><small>Eldekilerin kâr/zararı</small><b class="' + sgn(T.acik) + '">' + plus(T.acik) + '</b><small class="' + sgn(T.acik) + '">' + pct(getiri) + '</small></div>' +
@@ -528,6 +545,13 @@
                 box.querySelectorAll('#yon button').forEach(function (b) { b.classList.toggle('on', b.dataset.y === y); });
                 $('aq').hidden = y === 'gelir'; $('gt').hidden = y !== 'gelir'; $('kBox').hidden = y !== 'al'; upd();
             }
+            // Seçilen tarihte (bu işlem hariç) elde olan adet.
+            function eldekiTarihte(k, tarih) {
+                var n = 0;
+                live().filter(function (x) { return (!t || x.id !== t.id) && key(x.varlik) === k && x.tarih <= tarih && x.yon !== 'gelir'; }).sort(sirala)
+                    .forEach(function (x) { n += x.yon === 'al' ? x.adet : -x.adet; });
+                return Math.max(n, 0);
+            }
             function upd() {
                 var s = $('fSum');
                 if (yon === 'gelir') { var g = num($('fTutar').value); s.textContent = isFinite(g) && g ? 'Gelir: ' + tl(g) : 'Temettü, faiz ya da kira gibi gelirleri buraya yazın.'; return; }
@@ -538,9 +562,9 @@
                 if (yon === 'sat') {
                     var p = compute().list.filter(function (x) { return x.key === key($('fVar').value); })[0];
                     if (p) {
-                        var adet = p.adet + (t && t.yon === 'sat' && key(t.varlik) === p.key ? t.adet : 0);
-                        if (p.adet > 0 && !(t && t.yon === 'sat')) extra = ' · Bu satışın tahmini kâr/zararı: <b class="' + sgn(a * f - k - a * p.ort) + '">' + plus(a * f - k - a * p.ort) + '</b>';
-                        if (a > adet + 1e-9) extra += '<br><span class="neg">Elinizde ' + fmtQ(adet) + ' adet görünüyor.</span>';
+                        var adet = eldekiTarihte(p.key, $('fTarih').value);
+                        if (p.adet > 0 && !(t && t.yon === 'sat') && a <= eldekiTarihte(p.key, $('fTarih').value) + 1e-9) extra = ' · Bu satışın tahmini kâr/zararı: <b class="' + sgn(a * f - k - a * p.ort) + '">' + plus(a * f - k - a * p.ort) + '</b>';
+                        extra += '<br>' + (a > adet + 1e-9 ? '<span class="neg">Bu tarihte elinizde yalnızca ' + fmtQ(adet) + ' adet var; daha fazlası satılamaz.</span>' : '<span class="muted">Bu tarihte elinizde ' + fmtQ(adet) + ' adet var.</span>');
                     }
                 }
                 if (yon === 'al') {
@@ -559,10 +583,14 @@
             box.querySelectorAll('.kF').forEach(function (el) { el.oninput = upd; });
             box.querySelectorAll('#yon button').forEach(function (b) { b.onclick = function () { setYon(b.dataset.y); }; });
             ['fAdet', 'fFiyat', 'fTutar'].forEach(function (i) { $(i).oninput = upd; });
+            $('fTarih').onchange = upd;
             $('fVar').oninput = upd;
             setYon(yon);
             $('fCancel').onclick = closeForm;
             if (t) $('fDel').onclick = function () {
+                var h = fazlaSatis(data.islemler.filter(function (x) { return x.id !== t.id; }), t.varlik);
+                var eski = fazlaSatis(data.islemler, t.varlik);
+                if (h && !eski) { var e = $('fErr'); e.hidden = false; e.textContent = 'Bu alış silinirse ' + trDate(h.t.tarih) + ' tarihli ' + fmtQ(h.t.adet) + ' adetlik satış elde olandan fazla olur. Önce o satışı düzeltin ya da silin.'; return; }
                 if (!confirm('Bu işlem silinsin mi? (Yedek / Ayarlar → Silinenler bölümünden geri alınabilir.)')) return;
                 t.sil = true; t.upd = now(); changed(); closeForm(); render();
             };
@@ -591,6 +619,15 @@
                     ks = ks.map(function (k) { return { ad: k.ad, fiyat: k.fiyat }; });
                     (t && t.kars || []).forEach(function (x) { if (!KARS.some(function (k) { return key(k.ad) === key(x.ad); })) ks.push(x); });
                     if (ks.length) rec.kars = ks;
+                }
+                // Elde olandan fazla satışa izin verme (alış düzeltilirken/silinirken sonraki satışlar da kontrol edilir).
+                var deneme = data.islemler.filter(function (x) { return !t || x.id !== t.id; }).concat([rec]);
+                var kontrol = [rec.varlik]; if (t && key(t.varlik) !== key(rec.varlik)) kontrol.push(t.varlik);
+                for (var j = 0; j < kontrol.length; j++) {
+                    var h = fazlaSatis(deneme, kontrol[j]);
+                    if (h) return bad(h.t === rec
+                        ? trDate(rec.tarih) + ' tarihinde elinizde yalnızca ' + fmtQ(h.eldeki) + ' adet ' + rec.varlik + ' var; ' + fmtQ(rec.adet) + ' adet satılamaz.'
+                        : 'Bu değişiklikle ' + trDate(h.t.tarih) + ' tarihli ' + fmtQ(h.t.adet) + ' adetlik ' + h.t.varlik + ' satışı elde olandan fazla olur (o gün ' + fmtQ(h.eldeki) + ' adet). Önce o satışı düzeltin.');
                 }
                 if (t) { for (var i = 0; i < data.islemler.length; i++) if (data.islemler[i].id === t.id) data.islemler[i] = rec; }
                 else data.islemler.push(rec);
@@ -701,7 +738,13 @@
                 }).catch(function (e) { s.hidden = false; s.className = 'status err'; s.textContent = 'Olmadı: ' + e.message; });
             };
             view.querySelectorAll('[data-undel]').forEach(function (b) {
-                b.onclick = function () { data.islemler.forEach(function (x) { if (x.id === b.dataset.undel) { x.sil = false; x.upd = now(); } }); changed(); renderSettings(); };
+                b.onclick = function () {
+                    var x = data.islemler.filter(function (y) { return y.id === b.dataset.undel; })[0]; if (!x) return;
+                    var deneme = data.islemler.map(function (y) { return y === x ? Object.assign({}, y, { sil: false }) : y; });
+                    var h = fazlaSatis(deneme, x.varlik);
+                    if (h && !fazlaSatis(data.islemler, x.varlik)) { alert('Geri alınamaz: ' + trDate(h.t.tarih) + ' tarihli ' + fmtQ(h.t.adet) + ' adet ' + h.t.varlik + ' satışı elde olandan fazla olur (o gün ' + fmtQ(h.eldeki) + ' adet).'); return; }
+                    x.sil = false; x.upd = now(); changed(); renderSettings();
+                };
             });
         }
 
