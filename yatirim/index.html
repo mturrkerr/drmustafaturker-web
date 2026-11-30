@@ -326,12 +326,11 @@
                 return '<li data-k="' + esc(p.key) + '"><div class="l"><b>' + esc(p.ad) + '</b><small class="neg">' + esc(p.uyari) + ' Düzeltmek için dokunun.</small></div></li>';
             }).join('') + '</ul></div>' : '';
             h += '<div class="card"><div class="kpis">' +
-                '<div class="kpi big"><small>Portföy değeri</small><b>' + tl(T.deger) + '</b></div>' +
-                '<div class="kpi"><small>Maliyet (eldekiler)</small><b>' + tl(T.maliyet) + '</b></div>' +
-                '<div class="kpi"><small>Eldekilerin kâr/zararı</small><b class="' + sgn(T.acik) + '">' + plus(T.acik) + '</b><small class="' + sgn(T.acik) + '">' + pct(getiri) + '</small></div>' +
+                // Güncel fiyatlar otomatik gelmediği için özette yalnızca kesin rakamlar: yatırılan tutar ve gerçekleşen kâr/zarar.
+                '<div class="kpi big"><small>Elimdekilere yatırılan</small><b>' + tl(T.maliyet) + '</b></div>' +
                 '<div class="kpi"><small>Satışlardan gerçekleşen</small><b class="' + sgn(T.gerceklesen) + '">' + plus(T.gerceklesen) + '</b></div>' +
                 '<div class="kpi"><small>Temettü / faiz</small><b class="' + sgn(T.gelir) + '">' + plus(T.gelir) + '</b></div>' +
-                '<div class="kpi big"><small>Toplam kâr/zarar</small><b class="' + sgn(T.toplam) + '">' + plus(T.toplam) + '</b></div>' +
+                '<div class="kpi big"><small>Gerçekleşen toplam kâr/zarar</small><b class="' + sgn(T.gerceklesen + T.gelir) + '">' + plus(T.gerceklesen + T.gelir) + '</b></div>' +
                 '</div></div>';
             if (acik.length) {
                 // Sahibinin isteği: her varlık tek satır, sağda ortalama maliyet. Ayrıntı varlığa dokununca.
@@ -353,7 +352,7 @@
                         '<div class="r">' + (g.tutar ? '<b>' + tl(g.yNow) + '</b><small class="' + sgn(g.xNow - g.yNow) + '">' + (g.xNow >= g.yNow ? 'siz ' : esc(g.ad) + ' ') + tl(Math.abs(g.xNow - g.yNow)) + ' önde</small>' : '<small class="warnp">güncel fiyat girin</small>') + '</div></li>';
                 }).join('') + '</ul></div>';
             }
-            h += '<p class="muted">Kâr/zarar ağırlıklı ortalama maliyet yöntemiyle hesaplanır. Tutarlar TL’dir. Güncel fiyatı değiştirmek için varlığa dokunun.</p>';
+            h += '<p class="muted">Ortalama maliyet ağırlıklı ortalama yöntemiyle hesaplanır. Tutarlar TL’dir. Elinizdekilerin bugünkü değerini görmek için varlığa dokunup güncel fiyatını yazabilirsiniz.</p>';
             view.innerHTML = h;
             view.querySelectorAll('.assets li').forEach(function (li) { li.onclick = function () { location.hash = li.dataset.kars ? '#/kars' : '#/varlik/' + encodeURIComponent(li.dataset.k); }; });
         }
@@ -367,16 +366,18 @@
             view.innerHTML =
                 '<div class="card"><h2>Güncel fiyat</h2>' +
                 '<div class="row"><input id="px" inputmode="decimal" placeholder="Birim fiyat (₺)" value="' + (v.fiyat ? fmtP(v.fiyat) : '') + '" style="flex:1"><button class="btn primary" id="pxSave">Kaydet</button></div>' +
-                '<p class="muted" style="margin-top:8px">' + (v.fiyat ? 'Son güncelleme: ' + trDate(v.fiyatTarih) : 'Henüz girilmedi; hesapta son işlem fiyatı (' + fmtP(p.sonFiyat) + ' ₺) kullanılıyor.') + ' Fiyatı ör. tr.investing.com’dan bakıp yazabilirsiniz.</p>' +
+                '<p class="muted" style="margin-top:8px">' + (v.fiyat ? 'Son güncelleme: ' + trDate(v.fiyatTarih) : 'Henüz girilmedi.') + ' Fiyatı ör. tr.investing.com’dan bakıp yazabilirsiniz.</p>' +
                 '<p class="status" id="pxSt" hidden></p></div>' +
                 '<div class="card"><div class="kpis">' +
                 '<div class="kpi"><small>Adet</small><b>' + fmtQ(p.adet) + '</b></div>' +
                 '<div class="kpi"><small>Ortalama maliyet</small><b>' + (p.adet > 0 ? fmtP(p.ort) + ' ₺' : '–') + '</b></div>' +
                 '<div class="kpi"><small>Toplam maliyet</small><b>' + tl(p.adet > 0 ? p.maliyet : 0) + '</b></div>' +
-                '<div class="kpi"><small>Güncel değer</small><b>' + tl(p.deger) + '</b></div>' +
-                '<div class="kpi"><small>Eldekinin kâr/zararı</small><b class="' + sgn(p.acikKZ) + '">' + plus(p.acikKZ) + '</b></div>' +
+                // Bugünkü değer ve kâr/zarar yalnızca güncel fiyat elle girildiyse gösterilir.
+                (p.fiyatGirildi && p.adet > 0 ? '<div class="kpi"><small>Güncel değer (' + trDate(p.fiyatTarih) + ')</small><b>' + tl(p.deger) + '</b></div>' +
+                '<div class="kpi"><small>Eldekinin kâr/zararı</small><b class="' + sgn(p.acikKZ) + '">' + plus(p.acikKZ) + '</b></div>' : '') +
                 '<div class="kpi"><small>Gerçekleşen + gelir</small><b class="' + sgn(p.gerceklesen + p.gelir) + '">' + plus(p.gerceklesen + p.gelir) + '</b></div>' +
-                '<div class="kpi big"><small>Toplam kâr/zarar</small><b class="' + sgn(p.toplamKZ) + '">' + plus(p.toplamKZ) + '</b></div></div>' +
+                (p.fiyatGirildi || p.adet <= 0 ? '<div class="kpi big"><small>Toplam kâr/zarar</small><b class="' + sgn(p.toplamKZ) + '">' + plus(p.toplamKZ) + '</b></div>' : '') + '</div>' +
+                (p.fiyatGirildi || p.adet <= 0 ? '' : '<p class="muted" style="margin-top:10px">Bugünkü değer ve kâr/zarar için yukarıya güncel fiyatı yazın.</p>') +
                 (p.uyari ? '<p class="status err">' + esc(p.uyari) + '</p>' : '') + '</div>' +
                 (function () { var ls = karsLots(k); return ls.length ? '<div class="card"><h2>Karşılaştırma</h2>' + ls.map(function (l) { return lotHtml(l, false); }).join('') + '<p style="margin:8px 0 0"><a href="#/kars" style="color:var(--navy);font-weight:700">Alternatiflerin güncel fiyatları ›</a></p></div>' : ''; })() +
                 '<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">İşlemler</h2>' + tarihBtn() + '</div><div class="sheet" style="box-shadow:none;max-height:none">' + tableHtml(rows, false) + '</div></div>' +
@@ -664,9 +665,9 @@
         function exportSum() {
             var c = compute(), rows = [['Varlık', 'Adet', 'Ortalama maliyet', 'Toplam maliyet', 'Güncel fiyat', 'Fiyat tarihi', 'Güncel değer', 'Eldekinin K/Z', 'Gerçekleşen K/Z', 'Temettü/faiz', 'Toplam K/Z']];
             c.list.sort(function (a, b) { return b.deger - a.deger; }).forEach(function (p) {
-                rows.push([p.ad, n2(p.adet), n2(p.ort), n2(p.adet > 0 ? p.maliyet : 0), n2(p.fiyat), trDate(p.fiyatTarih), n2(p.deger), n2(p.acikKZ), n2(p.gerceklesen), n2(p.gelir), n2(p.toplamKZ)]);
+                var g = p.fiyatGirildi; rows.push([p.ad, n2(p.adet), n2(p.ort), n2(p.adet > 0 ? p.maliyet : 0), g ? n2(p.fiyat) : '', g ? trDate(p.fiyatTarih) : '', g ? n2(p.deger) : '', g ? n2(p.acikKZ) : '', n2(p.gerceklesen), n2(p.gelir), g || p.adet <= 0 ? n2(p.toplamKZ) : '']);
             });
-            rows.push(['TOPLAM', '', '', n2(c.T.maliyet), '', '', n2(c.T.deger), n2(c.T.acik), n2(c.T.gerceklesen), n2(c.T.gelir), n2(c.T.toplam)]);
+            rows.push(['TOPLAM', '', '', n2(c.T.maliyet), '', '', '', '', n2(c.T.gerceklesen), n2(c.T.gelir), '']);
             download('yatirim-ozet-' + today() + '.csv', csv(rows), 'text/csv');
         }
 
