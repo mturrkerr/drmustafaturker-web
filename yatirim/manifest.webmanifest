@@ -1,0 +1,18 @@
+{
+  "name": "Yatırımlar",
+  "short_name": "Yatırımlar",
+  "description": "Kişisel yatırım kayıtları ve kâr/zarar takibi",
+  "lang": "tr",
+  "id": "/yatirim/",
+  "start_url": "/yatirim/",
+  "scope": "/yatirim/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#edf2f5",
+  "theme_color": "#1f3a52",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
