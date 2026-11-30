@@ -506,8 +506,7 @@
                 '<div class="seg" id="yon">' + Object.keys(YON).map(function (k) { return '<button type="button" data-y="' + k + '">' + YON[k] + '</button>'; }).join('') + '</div>' +
                 '<div class="grid2"><div><label class="f" for="fTarih">Tarih</label><input type="date" id="fTarih" value="' + (t ? t.tarih : today()) + '"></div>' +
                 '<div><label class="f" for="fTur">Tür</label><select id="fTur">' + TURLER.map(function (x) { return '<option>' + x + '</option>'; }).join('') + '</select></div></div>' +
-                '<label class="f" for="fVar">Varlık (ör. THYAO, Gram altın, USD, fon kodu)</label><input id="fVar" list="varList" autocomplete="off" autocapitalize="characters" value="' + esc(t ? t.varlik : '') + '">' +
-                '<datalist id="varList">' + Object.keys(names).sort().map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist>' +
+                '<label class="f" for="fVar">Varlık (ör. THYAO, Gram altın, USD, fon kodu)</label><input id="fVar" name="varlik-' + uid() + '" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="characters" value="' + esc(t ? t.varlik : '') + '">' +
                 '<div id="aq" class="grid2"><div><label class="f" for="fAdet">Adet / miktar</label><input id="fAdet" inputmode="decimal" value="' + (t && t.yon !== 'gelir' ? fmtQ(t.adet) : '') + '"></div>' +
                 '<div><label class="f" for="fFiyat">Birim fiyat (₺)</label><input id="fFiyat" inputmode="decimal" value="' + (t && t.yon !== 'gelir' ? fmtP(t.fiyat) : '') + '"></div></div>' +
                 '<div id="gt"><label class="f" for="fTutar">Alınan tutar (₺, net)</label><input id="fTutar" inputmode="decimal" value="' + (t && t.yon === 'gelir' ? fmt(t.tutar) : '') + '"></div>' +
