@@ -494,6 +494,8 @@
 
         // ---------- Ayarlar / yedek ----------
         function download(name, text, type) {
+            // Android uygulaması (WebView kabuğu): dosyayı İndirilenler/Yatirimlar klasörüne yazar.
+            if (window.YatirimApp && window.YatirimApp.kaydet) { window.YatirimApp.kaydet(name, text, type); return; }
             var blob = new Blob([text], { type: type });
             var file = null; try { file = new File([blob], name, { type: type }); } catch (e) {}
             if (file && navigator.canShare && navigator.canShare({ files: [file] }) && /iPhone|iPad|Android/i.test(navigator.userAgent)) {
@@ -552,7 +554,7 @@
                     return '<li style="cursor:default"><div class="l"><b>' + esc(x.varlik) + ' <span class="yon ' + x.yon + '">' + YON[x.yon] + '</span></b><small>' + trDate(x.tarih) + ' · ' + tl(tutarOf(x)) + '</small></div>' +
                         '<div class="r"><button type="button" class="btn sm" data-undel="' + esc(x.id) + '">Geri al</button></div></li>';
                 }).join('') + '</ul>' : '<p class="muted">Silinmiş işlem yok.</p>') + '</div>' +
-                '<div class="card"><h2>Uygulama gibi kullanmak</h2><p class="muted">iPhone: Safari’de Paylaş → <strong>Ana Ekrana Ekle</strong>. Android: Chrome menüsü → <strong>Ana ekrana ekle</strong>. Bu sayfa arama motorlarına kapalıdır ve içinde hiçbir kişisel veri yoktur; kayıtlarınız yalnızca telefonunuzda ve gizli deponuzda durur.</p></div>';
+                '<div class="card"><h2>Uygulama gibi kullanmak</h2><p class="muted">iPhone: Safari’de Paylaş → <strong>Ana Ekrana Ekle</strong>. Android: <a href="yatirim.apk" style="color:var(--navy);font-weight:700">Android uygulamasını indirin</a> ya da Chrome menüsü → <strong>Ana ekrana ekle</strong>. Bu sayfa arama motorlarına kapalıdır ve içinde hiçbir kişisel veri yoktur; kayıtlarınız yalnızca telefonunuzda ve gizli deponuzda durur.</p></div>';
             $('saveTok').onclick = function () {
                 var v = $('tok').value.trim(), s = $('tokSt'); if (!v) return;
                 try { localStorage.setItem('yatToken', v); } catch (e) {}
