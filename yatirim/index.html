@@ -87,6 +87,13 @@
         .seg button { flex: 1; border: none; background: transparent; padding: 9px 4px; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 700; color: var(--muted); cursor: pointer; }
         .seg button.on { background: #fff; color: var(--navy); box-shadow: 0 1px 4px rgba(0,0,0,0.12); }
         .sum { background: var(--soft); border-radius: 10px; padding: 10px 12px; margin-top: 12px; font-size: 15px; }
+        .kbox { margin-top: 12px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+        .kbox summary { cursor: pointer; font-weight: 700; color: var(--navy); font-size: 15px; }
+        .krow { display: grid; grid-template-columns: 1.2fr 1fr auto; gap: 6px; margin-bottom: 6px; }
+        .krow .btn { padding: 0 12px; }
+        .lot { border-top: 1px solid var(--line); padding: 10px 2px; font-size: 14px; line-height: 1.5; }
+        .lot:first-of-type { border-top: none; }
+        .lot .res { font-weight: 700; }
         details.guide summary { cursor: pointer; font-weight: 700; color: var(--navy); }
         details.guide li { margin-bottom: 6px; line-height: 1.5; color: var(--text); }
         code { background: var(--soft); padding: 1px 5px; border-radius: 5px; font-size: 0.92em; }
@@ -283,10 +290,11 @@
         function route() { return (location.hash.replace(/^#\/?/, '') || '').split('/'); }
         function render() {
             var r = route(), t = r[0] || 'ozet';
-            document.querySelectorAll('nav.tabbar a').forEach(function (a) { a.classList.toggle('on', a.dataset.t === (t === 'varlik' ? 'ozet' : t)); });
+            document.querySelectorAll('nav.tabbar a').forEach(function (a) { a.classList.toggle('on', a.dataset.t === (t === 'varlik' || t === 'kars' ? 'ozet' : t)); });
             $('fab').hidden = t === 'ayarlar';
             if (t === 'islemler') return renderTable();
             if (t === 'ayarlar') return renderSettings();
+            if (t === 'kars') return renderKars();
             if (t === 'varlik') return renderAsset(decodeURIComponent(r[1] || ''));
             renderSummary();
         }
@@ -326,9 +334,16 @@
                         '<div class="r"><b class="' + sgn(p.toplamKZ) + '">' + plus(p.toplamKZ) + '</b><small>gerçekleşen</small></div></li>';
                 }).join('') + '</ul></div>';
             }
+            var kg = karsGroups(karsLots());
+            if (kg.length) {
+                h += '<div class="card"><h2>Karşılaştırma</h2><ul class="assets">' + kg.map(function (g) {
+                    return '<li data-kars="1"><div class="l"><b>' + esc(g.ad) + ' alsaydım</b><small>' + g.n + ' alım' + (g.tutar ? ' · sizinkiler bugün ' + tl(g.xNow) : '') + '</small></div>' +
+                        '<div class="r">' + (g.tutar ? '<b>' + tl(g.yNow) + '</b><small class="' + sgn(g.xNow - g.yNow) + '">' + (g.xNow >= g.yNow ? 'siz ' : esc(g.ad) + ' ') + tl(Math.abs(g.xNow - g.yNow)) + ' önde</small>' : '<small class="warnp">güncel fiyat girin</small>') + '</div></li>';
+                }).join('') + '</ul></div>';
+            }
             h += '<p class="muted">Kâr/zarar ağırlıklı ortalama maliyet yöntemiyle hesaplanır; komisyon maliyete eklenir. Tutarlar TL’dir. Güncel fiyatı değiştirmek için varlığa dokunun.</p>';
             view.innerHTML = h;
-            view.querySelectorAll('.assets li').forEach(function (li) { li.onclick = function () { location.hash = '#/varlik/' + encodeURIComponent(li.dataset.k); }; });
+            view.querySelectorAll('.assets li').forEach(function (li) { li.onclick = function () { location.hash = li.dataset.kars ? '#/kars' : '#/varlik/' + encodeURIComponent(li.dataset.k); }; });
         }
 
         function renderAsset(k) {
@@ -351,6 +366,7 @@
                 '<div class="kpi"><small>Gerçekleşen + gelir</small><b class="' + sgn(p.gerceklesen + p.gelir) + '">' + plus(p.gerceklesen + p.gelir) + '</b></div>' +
                 '<div class="kpi big"><small>Toplam kâr/zarar</small><b class="' + sgn(p.toplamKZ) + '">' + plus(p.toplamKZ) + '</b></div></div>' +
                 (p.uyari ? '<p class="status err">' + esc(p.uyari) + '</p>' : '') + '</div>' +
+                (function () { var ls = karsLots(k); return ls.length ? '<div class="card"><h2>Karşılaştırma</h2>' + ls.map(function (l) { return lotHtml(l, false); }).join('') + '<p style="margin:8px 0 0"><a href="#/kars" style="color:var(--navy);font-weight:700">Alternatiflerin güncel fiyatları ›</a></p></div>' : ''; })() +
                 '<div class="card"><h2>İşlemler</h2><div class="sheet" style="box-shadow:none;max-height:none">' + tableHtml(rows, false) + '</div></div>' +
                 '<p><a href="#/" style="color:var(--navy);font-weight:700">‹ Özete dön</a></p>';
             bindRows();
@@ -367,6 +383,78 @@
             ['tarih', 'Tarih'], ['varlik', 'Varlık'], ['tur', 'Tür'], ['yon', 'İşlem'], ['adet', 'Adet', 1], ['fiyat', 'Fiyat', 1], ['komisyon', 'Komisyon', 1], ['tutar', 'Tutar', 1], ['not', 'Not']
         ];
         function tutarOf(t) { return t.yon === 'gelir' ? (t.tutar || 0) : t.yon === 'al' ? t.adet * t.fiyat + (t.komisyon || 0) : t.adet * t.fiyat - (t.komisyon || 0); }
+        // ---------- Karşılaştırma: "aynı gün aynı parayla Y alsaydım?" ----------
+        var ONERI = ['Gram altın', 'USD', 'EUR', 'BIST 100'];
+        function guncel(ad, c) {
+            var k = key(ad), v = data.varliklar[k];
+            if (v && v.fiyat) return v.fiyat;
+            var p = c.list.filter(function (x) { return x.key === k; })[0];
+            return p ? p.fiyat : 0;
+        }
+        function karsLots(onlyKey) {
+            var c = compute(), lots = [];
+            live().forEach(function (t) {
+                if (t.yon !== 'al' || !t.kars || !t.kars.length) return;
+                if (onlyKey && key(t.varlik) !== onlyKey) return;
+                var tutar = tutarOf(t), xNow = t.adet * guncel(t.varlik, c);
+                t.kars.forEach(function (k) {
+                    var yF = guncel(k.ad, c);
+                    lots.push({ t: t, ad: k.ad, yKey: key(k.ad), tutar: tutar, xNow: xNow, yThen: k.fiyat, yFiyat: yF, yNow: yF ? tutar / k.fiyat * yF : null });
+                });
+            });
+            return lots.sort(function (a, b) { return a.t.tarih < b.t.tarih ? 1 : -1; });
+        }
+        function karsSonuc(xNow, yNow, ad) {
+            if (yNow == null) return '<span class="warnp">' + esc(ad) + ' için güncel fiyat girilmedi.</span>';
+            var d = yNow - xNow;
+            if (Math.abs(d) < 0.005) return 'İkisi aynı yerde.';
+            return d > 0 ? '<span class="neg">' + esc(ad) + ' alsaydınız ' + tl(d) + ' daha fazla olurdu.</span>'
+                         : '<span class="pos">Seçiminiz ' + tl(-d) + ' daha iyi.</span>';
+        }
+        function lotHtml(l, showX) {
+            return '<div class="lot">' + (showX ? '<b>' + esc(l.t.varlik) + '</b> · ' : '') + trDate(l.t.tarih) + ' alımı: ' + tl(l.tutar) + '<br>' +
+                'Bugün ' + esc(l.t.varlik) + ': <b>' + tl(l.xNow) + '</b> · ' + esc(l.ad) + ' olsaydı: <b>' + (l.yNow == null ? '–' : tl(l.yNow)) + '</b>' +
+                ' <span class="muted">(' + esc(l.ad) + ' o gün ' + fmtP(l.yThen) + ' ₺' + (l.yFiyat ? ', bugün ' + fmtP(l.yFiyat) + ' ₺' : '') + ')</span><br>' +
+                '<span class="res">' + karsSonuc(l.xNow, l.yNow, l.ad) + '</span></div>';
+        }
+        function karsGroups(lots) {
+            var g = {}, order = [];
+            lots.forEach(function (l) {
+                var x = g[l.yKey];
+                if (!x) { x = g[l.yKey] = { ad: l.ad, key: l.yKey, n: 0, tutar: 0, xNow: 0, yNow: 0, eksik: false, lots: [] }; order.push(l.yKey); }
+                x.n++; x.lots.push(l);
+                if (l.yNow == null) { x.eksik = true; return; }
+                x.tutar += l.tutar; x.xNow += l.xNow; x.yNow += l.yNow;
+            });
+            return order.map(function (k) { return g[k]; });
+        }
+        function renderKars() {
+            $('title').textContent = 'Karşılaştırma';
+            var groups = karsGroups(karsLots());
+            if (!groups.length) {
+                view.innerHTML = '<div class="card empty"><h2>Henüz karşılaştırma yok</h2><p>Alış girerken formun altındaki <strong>Karşılaştır</strong> bölümüne alternatif varlığı ve o günkü fiyatını yazın.</p></div>';
+                return;
+            }
+            view.innerHTML = groups.map(function (g, i) {
+                var v = data.varliklar[g.key] || {};
+                return '<div class="card"><h2>' + esc(g.ad) + ' alsaydım?</h2>' +
+                    '<label class="f">' + esc(g.ad) + ' güncel fiyatı (₺)</label>' +
+                    '<div class="row"><input id="kp' + i + '" inputmode="decimal" value="' + (v.fiyat ? fmtP(v.fiyat) : '') + '" placeholder="Bugünkü fiyat" style="flex:1"><button class="btn primary" data-kp="' + i + '">Kaydet</button></div>' +
+                    '<p class="muted" style="margin-top:6px">' + (v.fiyat ? 'Son güncelleme: ' + trDate(v.fiyatTarih) : (guncel(g.ad, compute()) ? 'Elinizdeki ' + esc(g.ad) + ' kaydındaki son fiyat kullanılıyor.' : 'Henüz girilmedi.')) + '</p>' +
+                    (g.tutar ? '<div class="sum" style="margin:10px 0">Toplam ' + g.n + ' alım, ' + tl(g.tutar) + '<br>Sizinkiler bugün: <b>' + tl(g.xNow) + '</b> · ' + esc(g.ad) + ' olsaydı: <b>' + tl(g.yNow) + '</b><br><span class="res"><b>' + karsSonuc(g.xNow, g.yNow, g.ad) + '</b></span></div>' : '') +
+                    g.lots.map(function (l) { return lotHtml(l, true); }).join('') + '</div>';
+            }).join('') + '<p class="muted">Hesap: alımda ödediğiniz tutarla o gün alternatif varlıktan kaç birim alınabileceği bulunur ve bugünkü fiyatla çarpılır. Sizin tarafınızda o alımın adedi bugünkü fiyatla çarpılır (sonradan yapılan satışlar hesaba katılmaz).</p>';
+            view.querySelectorAll('[data-kp]').forEach(function (b) {
+                b.onclick = function () {
+                    var g = groups[+b.dataset.kp], inp = $('kp' + b.dataset.kp), val = num(inp.value);
+                    if (inp.value.trim() !== '' && !(val > 0)) { inp.focus(); return; }
+                    var old = data.varliklar[g.key] || {};
+                    data.varliklar[g.key] = { ad: old.ad || g.ad, tur: old.tur || '', fiyat: inp.value.trim() === '' ? 0 : val, fiyatTarih: today(), upd: now() };
+                    changed(); renderKars();
+                };
+            });
+        }
+
         function tableHtml(rows, sortable) {
             return '<table class="x"><thead><tr>' + COLS.map(function (c) {
                 var arrow = sortable && sortCol.c === c[0] ? (sortCol.d > 0 ? ' ▲' : ' ▼') : '';
@@ -426,6 +514,10 @@
                 '<div><label class="f" for="fKom">Komisyon (₺, isteğe bağlı)</label><input id="fKom" inputmode="decimal" value="' + (t && t.komisyon ? fmt(t.komisyon) : '') + '"></div></div>' +
                 '<div id="gt"><label class="f" for="fTutar">Alınan tutar (₺, net)</label><input id="fTutar" inputmode="decimal" value="' + (t && t.yon === 'gelir' ? fmt(t.tutar) : '') + '"></div>' +
                 '<label class="f" for="fNot">Not (isteğe bağlı)</label><input id="fNot" value="' + esc(t ? t.not : '') + '">' +
+                '<details class="kbox" id="kBox"' + (t && t.kars && t.kars.length ? ' open' : '') + '><summary>Karşılaştır: aynı parayla başka bir şey alsaydım?</summary>' +
+                '<p class="muted" style="margin:8px 0">Alternatif varlığı ve <strong>alım günündeki</strong> fiyatını yazın (ör. tr.investing.com → Geçmiş Veriler). Sonuç Özet’te ve varlık sayfasında görünür.</p>' +
+                '<div id="kRows"></div><button type="button" class="btn sm" id="kAdd">+ Varlık ekle</button></details>' +
+                '<datalist id="kList">' + (function () { var u = {}; ONERI.concat(lsGet('yatKarsSon', []), Object.keys(names)).forEach(function (n) { u[n] = 1; }); return Object.keys(u).map(function (n) { return '<option value="' + esc(n) + '">'; }).join(''); })() + '</datalist>' +
                 '<div class="sum" id="fSum"></div><p class="status err" id="fErr" hidden></p>' +
                 '<div class="row" style="margin-top:14px"><button type="button" class="btn primary" id="fSave" style="flex:1">Kaydet</button><button type="button" class="btn" id="fCancel">Vazgeç</button>' +
                 (t ? '<button type="button" class="btn danger" id="fDel">Sil</button>' : '') + '</div>';
@@ -434,7 +526,7 @@
             function setYon(y) {
                 yon = y;
                 box.querySelectorAll('#yon button').forEach(function (b) { b.classList.toggle('on', b.dataset.y === y); });
-                $('aq').hidden = y === 'gelir'; $('gt').hidden = y !== 'gelir'; upd();
+                $('aq').hidden = y === 'gelir'; $('gt').hidden = y !== 'gelir'; $('kBox').hidden = y !== 'al'; upd();
             }
             function upd() {
                 var s = $('fSum');
@@ -451,8 +543,32 @@
                         if (a > adet + 1e-9) extra += '<br><span class="neg">Elinizde ' + fmtQ(adet) + ' adet görünüyor.</span>';
                     }
                 }
+                if (yon === 'al') {
+                    var c = compute(), xNow = a * (guncel($('fVar').value, c) || f);
+                    kRead().forEach(function (k) {
+                        if (!(k.fiyat > 0)) return;
+                        var yF = guncel(k.ad, c);
+                        extra += '<br>' + (yF ? esc(k.ad) + ' alsaydınız bugün: <b>' + tl(tot / k.fiyat * yF) + '</b> (bu alım bugün ' + tl(xNow) + ')' : esc(k.ad) + ': ' + fmtQ(tot / k.fiyat) + ' birim alınırdı; güncel fiyatı kaydettikten sonra Karşılaştırma sayfasında görünür.');
+                    });
+                }
                 s.innerHTML = (yon === 'al' ? 'Ödenen' : 'Eline geçen') + ': <b>' + tl(tot) + '</b>' + extra;
             }
+            function kRow(ad, fiyat) {
+                var d = document.createElement('div'); d.className = 'krow';
+                d.innerHTML = '<input class="kAd" list="kList" placeholder="ör. Gram altın" value="' + esc(ad || '') + '"><input class="kFiyat" inputmode="decimal" placeholder="O günkü fiyat ₺" value="' + (fiyat ? fmtP(fiyat) : '') + '"><button type="button" class="btn danger" aria-label="Kaldır">×</button>';
+                d.querySelector('button').onclick = function () { d.remove(); upd(); };
+                $('kRows').appendChild(d);
+            }
+            function kRead() {
+                return Array.prototype.map.call(box.querySelectorAll('.krow'), function (r) { var h = r.querySelector('.kFiyat').value.trim(); return { ad: r.querySelector('.kAd').value.trim(), fiyat: num(h), ham: h }; })
+                    .filter(function (k) { return k.ad; });
+            }
+            (t && t.kars || []).forEach(function (k) { kRow(k.ad, k.fiyat); });
+            $('kAdd').onclick = function () { kRow('', 0); };
+            $('kBox').addEventListener('toggle', function () {
+                if ($('kBox').open && !box.querySelector('.krow')) { var son = lsGet('yatKarsSon', []); (son.length ? son.slice(0, 3) : ['']).forEach(function (n) { kRow(n, 0); }); }
+            });
+            $('kRows').addEventListener('input', upd);
             box.querySelectorAll('#yon button').forEach(function (b) { b.onclick = function () { setYon(b.dataset.y); }; });
             ['fAdet', 'fFiyat', 'fKom', 'fTutar'].forEach(function (i) { $(i).oninput = upd; });
             $('fVar').oninput = function () { var n = $('fVar').value; Object.keys(names).forEach(function (x) { if (key(x) === key(n) && names[x]) tur.value = names[x]; }); upd(); };
@@ -479,6 +595,17 @@
                     if (!(rec.adet > 0)) return bad('Adet / miktarı yazın.');
                     if (!(rec.fiyat > 0)) return bad('Birim fiyatı yazın.');
                     if (rec.komisyon < 0) return bad('Komisyon eksi olamaz.');
+                }
+                if (yon === 'al') {
+                    // Fiyatı boş bırakılan (ör. kendiliğinden eklenen) satırlar yok sayılır.
+                    var ks = kRead().filter(function (k) { return k.ham; }), kbad = ks.filter(function (k) { return !(k.fiyat > 0); })[0];
+                    if (kbad) return bad('Karşılaştırma: ' + kbad.ad + ' için geçerli bir fiyat yazın.');
+                    ks = ks.map(function (k) { return { ad: k.ad, fiyat: k.fiyat }; });
+                    if (ks.length) {
+                        rec.kars = ks;
+                        var son = ks.map(function (k) { return k.ad; }); lsGet('yatKarsSon', []).forEach(function (n) { if (son.indexOf(n) < 0) son.push(n); });
+                        lsSet('yatKarsSon', son.slice(0, 6));
+                    }
                 }
                 if (t) { for (var i = 0; i < data.islemler.length; i++) if (data.islemler[i].id === t.id) data.islemler[i] = rec; }
                 else data.islemler.push(rec);
