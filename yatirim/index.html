@@ -378,7 +378,7 @@
         }
 
         var COLS = [
-            ['tarih', 'Tarih'], ['varlik', 'Varlık'], ['tur', 'Tür'], ['yon', 'İşlem'], ['adet', 'Adet', 1], ['fiyat', 'Fiyat', 1], ['tutar', 'Tutar', 1]
+            ['tarih', 'Tarih'], ['varlik', 'Varlık'], ['yon', 'İşlem'], ['adet', 'Adet', 1], ['fiyat', 'Fiyat', 1], ['tutar', 'Tutar', 1]
         ];
         function tutarOf(t) { return t.yon === 'gelir' ? (t.tutar || 0) : t.yon === 'al' ? t.adet * t.fiyat + (t.komisyon || 0) : t.adet * t.fiyat - (t.komisyon || 0); }
         // ---------- Karşılaştırma: "aynı gün aynı parayla Y alsaydım?" ----------
@@ -460,7 +460,7 @@
                 return '<th' + (c[2] ? ' class="n"' : '') + (sortable ? ' data-c="' + c[0] + '"' : '') + '>' + c[1] + arrow + '</th>';
             }).join('') + '</tr></thead><tbody>' + rows.map(function (t) {
                 var g = t.yon === 'gelir';
-                return '<tr data-id="' + esc(t.id) + '"><td>' + trDate(t.tarih) + '</td><td><b>' + esc(t.varlik) + '</b></td><td>' + esc(t.tur || '') + '</td>' +
+                return '<tr data-id="' + esc(t.id) + '"><td>' + trDate(t.tarih) + '</td><td><b>' + esc(t.varlik) + '</b></td>' +
                     '<td><span class="yon ' + t.yon + '">' + YON[t.yon] + '</span></td>' +
                     '<td class="n">' + (g ? '' : fmtQ(t.adet)) + '</td><td class="n">' + (g ? '' : fmtP(t.fiyat)) + '</td>' +
                     '<td class="n">' + fmt(tutarOf(t)) + '</td></tr>';
