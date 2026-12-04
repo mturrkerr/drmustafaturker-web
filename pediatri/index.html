@@ -79,6 +79,18 @@
         .spec summary { cursor: pointer; padding: 10px 0; font-weight: 700; color: #1f3a52; font-size: 15px; }
         .spec p { margin: 0 0 8px; font-size: 14px; line-height: 1.55; }
         .spec .info { margin-bottom: 10px; }
+        .cat.flu-tag { background: #dfeefc; color: #1d4f86; }
+        .cat.vit { background: #fde4e1; color: #8a2a1f; }
+        .cat.vax-tag { background: #dde3f4; color: #1f2f6a; }
+        .sub-h { margin: 14px 0 8px; font-size: 13px; font-weight: 700; color: #6a7a87; text-transform: uppercase; letter-spacing: 0.4px; }
+        ul.plain, ol.plain { margin: 8px 0 0; padding-left: 20px; font-size: 15px; line-height: 1.55; }
+        ul.plain li, ol.plain li { margin-bottom: 4px; }
+        ol.plain ul.plain { margin-top: 4px; font-size: 14px; }
+        .red { color: #b03a2e; font-weight: 700; }
+        .vax-brand { background: #e8eefb; color: #1f3a8a; padding: 2px 8px; border-radius: 6px; font-weight: 600; }
+        .vax-desc { margin: 0; font-size: 14px; color: #5a6a77; line-height: 1.5; }
+        .tbl.hr th, .tbl.hr td { font-size: 15px; }
+        .tbl.hr td { font-weight: 700; color: #1f3a52; }
         .note-src { margin: -4px 0 12px; font-size: 13px; color: #6a7a87; }
         .table-wrap { overflow-x: auto; }
         .tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -169,12 +181,15 @@
                 <li><a href="#sik">Sık kullanılan ilaçlar</a></li>
                 <li><a href="#astim">Astım atağı tedavisi</a></li>
                 <li><a href="#antibiyotik">Antibiyotikler</a></li>
+                <li><a href="#influenza">İnfluenza ve oseltamivir</a></li>
                 <li><a href="#sivi">Sıvı tedavisi</a></li>
                 <li><a href="#kcft">KCFT bozukluğu</a></li>
                 <li><a href="#tpn">Total parenteral beslenme</a></li>
                 <li><a href="#tupler">Kan alma tüpleri</a></li>
                 <li><a href="#lenfosit">Lenfosit alt grupları (CD)</a></li>
+                <li><a href="#vital">Vital bulgular</a></li>
                 <li><a href="#diyabet">Diyabet: etiyolojik tetkikler</a></li>
+                <li><a href="#asilar">Aşılar</a></li>
             </ul>
         </div>
 
@@ -601,7 +616,7 @@
             </div>
             <div class="meta"><span><b>Veriliş:</b> Oral</span><span><b>Max doz:</b> —</span></div>
             <div class="ex"><b>10 kg örneği:</b> 10 kg (&lt;15 kg grubu) → <b>30 mg/doz</b>, günde 2 kez.</div>
-            <div class="flag"><strong>Prospektüsle fark:</strong> Tamiflu prospektüsünde kilo aralıkları <strong>15–23 kg (45 mg) ve 23–40 kg (60 mg)</strong>'dır. Tablodaki 15–20 / 20–40 aralıkları nedeniyle <strong>20–23 kg</strong> arası çocukta tablo 60 mg, prospektüs 45 mg verir. Hesaplama tablodaki aralıklarla yapıldı; bu kilo aralığında doğrulayın.</div>
+            <div class="flag"><strong>Prospektüsle fark:</strong> Tamiflu prospektüsünde kilo aralıkları <strong>15–23 kg (45 mg) ve 23–40 kg (60 mg)</strong>'dır. Tablodaki 15–20 / 20–40 aralıkları nedeniyle <strong>20–23 kg</strong> arası çocukta tablo 60 mg, prospektüs 45 mg verir. Hesaplama tablodaki aralıklarla yapıldı; bu kilo aralığında doğrulayın. Erciyes Üniversitesi tablosu da (<a href="#influenza">İnfluenza bölümü</a>) prospektüsle aynı 15–23 / 23–40 kg aralıklarını kullanıyor.</div>
         </article>
 
         <article class="drug">
@@ -670,6 +685,44 @@
             </details>
         </article>
 
+        <h2 id="influenza">İnfluenza: tedavi ve oseltamivir <span class="cat flu-tag">Çocuklarda grip</span></h2>
+        <p class="note-src">Kaynak: Erciyes Üniversitesi Çocuk Enfeksiyon Hastalıkları, "Çocuklarda İnfluenza: Tedavi ve Oseltamivir Dozları" tablosu.</p>
+
+        <article class="drug">
+            <div class="drug-head"><h3>Klinik yönetim</h3><span class="generic"></span></div>
+            <div class="info" style="margin-top:0"><strong>Test sonucu beklenmez; şüphe anında tedaviye başlanır.</strong> Tedavi ilk 48 saatte en etkilidir; ancak ağır veya yüksek riskli vakalarda 48 saati geçse bile başlanmalıdır.</div>
+            <p class="sub-h">Antiviral tedavi endikasyonları</p>
+            <ul class="plain">
+                <li>Hastaneye yatan tüm şüpheli vakalar</li>
+                <li><b>Yüksek riskli gruplar:</b> 5 yaş altı tüm çocuklar (özellikle 2 yaş altı en riskli gruptur)</li>
+                <li><b>Kronik hastalıklar:</b> diyabet / metabolik hastalık, astım / kistik fibrozis, kardiyovasküler hastalıklar, nörolojik bozukluklar, immünsüpresyon / aspleni, obezite, uzun süreli aspirin kullanımı</li>
+            </ul>
+            <div class="flag"><strong>Rutin tedavi önerilmeyenler:</strong> komplikasyonsuz, sağlıklı ve semptomları 48 saati aşmış çocuklarda rutin antiviral tedavi gerekli değildir.</div>
+        </article>
+
+        <article class="drug">
+            <div class="drug-head"><h3>Oseltamivir dozları</h3><span class="generic">Değerler doz başınadır, günde 2 kez</span></div>
+            <p class="sub-h" style="margin-top:0">1 yaşından büyük çocuklar (ağırlığa göre)</p>
+            <div class="rows">
+                <div class="row"><div class="label">Ağırlık</div><div class="dose">≤15 kg: 30 mg · 15–23 kg: 45 mg · 23–40 kg: 60 mg · &gt;40 kg: 75 mg</div><div class="calc" data-bands="15:30,23:45,40:60,100000:75" data-u="mg/doz, günde 2 kez"></div></div>
+            </div>
+            <p class="sub-h">1 yaş altı, miadında doğan bebekler (aya göre)</p>
+            <div class="rows">
+                <div class="row"><div class="label">0–8 ay</div><div class="dose">3 mg/kg/doz</div><div class="calc" data-k="3" data-u="mg/doz"></div></div>
+                <div class="row"><div class="label">9–11 ay</div><div class="dose">3,5 mg/kg/doz</div><div class="calc" data-k="3.5" data-u="mg/doz"></div></div>
+            </div>
+            <p class="sub-h">Prematüre bebekler (postmenstrüel yaşa göre)</p>
+            <div class="rows">
+                <div class="row"><div class="label">PMA &lt;38 hafta</div><div class="dose">1 mg/kg/doz</div><div class="calc" data-k="1" data-u="mg/doz"></div></div>
+                <div class="row"><div class="label">PMA 38–40 hafta</div><div class="dose">1,5 mg/kg/doz</div><div class="calc" data-k="1.5" data-u="mg/doz"></div></div>
+                <div class="row"><div class="label">PMA &gt;40 hafta</div><div class="dose">3 mg/kg/doz</div><div class="calc" data-k="3" data-u="mg/doz"></div></div>
+            </div>
+            <div class="ex"><b>10 kg örneği:</b> 1 yaş üstü, ≤15 kg grubu → <b>30 mg/doz</b>, günde 2 kez. 10 kg, 9 aylık bebek → 10 × 3,5 = <b>35 mg/doz</b>, günde 2 kez.</div>
+            <div class="flag"><strong>Kaynaklarla fark:</strong> tablodaki notta "13 yaş üstü ve &lt;40 kg ise doz 60 mg" yazıyor. CDC ve prospektüste 13 yaş ve üzeri için doz kiloya bakılmaksızın <strong>günde 2 × 75 mg</strong>'dır. Lütfen doğrulayın.</div>
+            <div class="info"><b>Tedavi süresi:</b> standart tedavi 5 gündür; immünsüpresif hastalarda 10 güne uzatılabilir.</div>
+            <div class="info"><b>Yaygın yan etkiler:</b> bulantı, kusma, baş ağrısı. Mide rahatsızlığını azaltmak için yemekle birlikte verilmesi önerilir. Tadı çok acı olduğu için kapsül içeriği şekerli bir sıvıyla karıştırılarak verilebilir.</div>
+        </article>
+
         <h2 id="sivi">Sıvı tedavisi <span class="cat flu">Sıvı</span></h2>
 
         <article class="drug">
@@ -712,6 +765,26 @@
                 </tbody>
             </table></div>
             <div class="info">½, ⅓, ¼ ve ⅕ SF satırlarındaki dekstroz değerleri, SF'nin %5 dekstrozla karıştırıldığı karışımlara aittir.</div>
+        </article>
+
+        <article class="drug">
+            <div class="drug-head"><h3>Kristaloid çözeltiler</h3><span class="generic">Ders sunumu</span></div>
+            <ol class="plain num">
+                <li><b>Dekstrozlu çözeltiler:</b> %5, %10, %20, %30</li>
+                <li><b>NaCl'li çözeltiler:</b> %0,9, %0,45, %3, <span class="red">%20 (serum sale)</span></li>
+                <li><b>Dekstroz ve NaCl'li çözeltiler:</b>
+                    <ul class="plain">
+                        <li>½ normal salin (1 SF + 1 Dx)</li>
+                        <li>⅓ normal salin (1 SF + 2 Dx)</li>
+                        <li>¼ normal salin (1 SF + 3 Dx)</li>
+                        <li>%5 dekstroz + %0,2 NaCl (%5 Dx'li ¼ SF)</li>
+                        <li>%5 dekstroz + %0,45 NaCl (%5 Dx'li ½ SF)</li>
+                        <li>%5 dekstroz + %0,9 NaCl (%5 Dx'li SF)</li>
+                    </ul>
+                </li>
+                <li><b>Çoklu elektrolit çözeltiler:</b> İsolyte-P, Ringer laktat vb.</li>
+            </ol>
+            <div class="info">Karışımların Na, Cl ve dekstroz miktarları yukarıdaki "Sıvıların içeriği" tablosunda.</div>
         </article>
 
         <h2 id="kcft">KCFT bozukluğu olan hastalar <span class="cat liv">Karaciğer</span></h2>
@@ -796,6 +869,24 @@
             <div class="info">Notta birim yazmıyor; "Total" sütunları genellikle hücre/µL (mm³) olarak verilir, "%" sütunları toplam lenfosit içindeki yüzdedir.</div>
         </article>
 
+        <h2 id="vital">Vital bulgular <span class="cat vit">Normal değerler</span></h2>
+
+        <article class="drug">
+            <div class="drug-head"><h3>Yaşlara göre normal kalp hızı</h3><span class="generic">atım/dk</span></div>
+            <div class="table-wrap"><table class="tbl hr">
+                <thead><tr><th>Yaş</th><th>Kalp hızı (/dk)</th></tr></thead>
+                <tbody>
+                    <tr><th>0–7 gün</th><td>90–160</td></tr>
+                    <tr><th>1 hafta – 1 ay</th><td>100–175</td></tr>
+                    <tr><th>1–6 ay</th><td>110–180</td></tr>
+                    <tr><th>6 ay – 1 yıl</th><td>100–180</td></tr>
+                    <tr><th>1–5 yıl</th><td>70–160</td></tr>
+                    <tr><th>5–10 yıl</th><td>65–140</td></tr>
+                    <tr><th>10–15 yıl</th><td>60–130</td></tr>
+                </tbody>
+            </table></div>
+        </article>
+
         <h2 id="diyabet">Diyabet hastalarında istenen etiyolojik tetkikler <span class="cat dm">Kan tetkikleri</span></h2>
 
         <article class="drug">
@@ -816,6 +907,101 @@
             <div class="info">Kaynaklarda doku transglutaminaz IgA ile birlikte <strong>total IgA düzeyi</strong> de istenmesi önerilir; IgA eksikliğinde çölyak testleri yanlış negatif çıkabilir.</div>
             <div class="info">12. maddede notta "Endomisyum CDA" gibi okunuyor; "Endomisyum IgA" kastedildiği varsayıldı.</div>
         </article>
+
+        <h2 id="asilar">Aşılar <span class="cat vax-tag">15 önemli aşı</span></h2>
+        <p class="note-src">Kaynak: "Eczacı Gözüyle 15 Önemli Aşı" aşı rehberi (@laciverttesaglik). Hangi hastalıktan korur, ne zaman ve kaç doz yapılır.</p>
+
+        <article class="drug vax">
+            <div class="drug-head"><h3>1. HPV aşısı</h3><span class="generic vax-brand">Gardasil 9</span></div>
+            <p class="vax-desc">Rahim ağzı kanseri başta olmak üzere HPV'ye bağlı bazı kanserlere ve genital siğillere karşı korur.</p>
+            <ul class="plain"><li>9–14 yaş: 2 doz, 6–12 ay arayla</li><li>15 yaş ve üzeri: 3 doz (0., 2. ve 6. aylar)</li></ul>
+        </article>
+
+        <article class="drug vax">
+            <div class="drug-head"><h3>2. Zona aşısı</h3><span class="generic vax-brand">Shingrix</span></div>
+            <p class="vax-desc">Ağrılı, kabarcıklı döküntülere ve uzun süren sinir ağrılarına yol açabilen zonadan korur.</p>
+            <ul class="plain"><li>Genellikle 50 yaş ve üzeri: 2 doz, 2–6 ay arayla</li><li>Bazı risk gruplarında daha erken uygulanabilir</li></ul>
+        </article>
+
+        <article class="drug vax">
+            <div class="drug-head"><h3>3. Meningokok B aşısı</h3><span class="generic vax-brand">Bexsero</span></div>
+            <p class="vax-desc">Menenjit ve ciddi kan enfeksiyonlarına yol açabilen B grubu meningokok bakterisine karşı korur.</p>
+            <ul class="plain"><li>Bebeklerde başlama yaşına göre 2 veya 3 doz + hatırlatma dozu</li><li>2 yaş ve üzeri: genellikle en az 1 ay arayla 2 doz</li></ul>
+        </article>
+
+        <article class="drug vax">
+            <div class="drug-head"><h3>4. Meningokok ACWY aşısı</h3><span class="generic vax-brand">Nimenrix</span></div>
+            <p class="vax-desc">Menenjit ve ciddi kan enfeksiyonlarına yol açabilen A, C, W ve Y grubu meningokok bakterilerine karşı korur.</p>
+            <ul class="plain"><li>1 yaşından itibaren: genellikle tek doz</li><li>6–11 aylık: 1 doz + en az 2 ay sonra hatırlatma</li><li>6 hafta – 6 aylık: 2 ay arayla 2 doz + 12. ayda hatırlatma</li></ul>
+        </article>
+
+        <article class="drug vax">
+            <div class="drug-head"><h3>5. Pnömokok aşısı</h3><span class="generic vax-brand">Prevenar 13</span></div>
+            <p class="vax-desc">Zatürre, menenjit ve ciddi kan enfeksiyonlarına yol açabilen pnömokok bakterisine karşı korur.</p>
+            <ul class="plain"><li>6 hafta – 6 ay: 3 doz (1 ay arayla) + hatırlatma</li><li>7–11 ay: 2 doz (1 ay arayla) + hatırlatma</li><li>12–23 ay: 2 doz (en az 2 ay arayla)</li><li>2 yaş ve üzeri: tek doz</li></ul>
+        </article>
+
+        <article class="drug vax">
+            <div class="drug-head"><h3>6. Grip (influenza) aşısı</h3><span class="generic vax-brand">Vaxigrip Tetra</span></div>
+            <p class="vax-desc">Mevsimsel gribe ve gribin ciddi komplikasyonlarına karşı koruma sağlar.</p>
+            <ul class="plain"><li>Her yıl 1 doz yapılır</li><li>İlk kez aşı olan bazı çocuklarda 4 hafta arayla 2 doz gerekir</li></ul>
+        </article>
+
+        <article class="drug vax">
+            <div class="drug-head"><h3>7. Hepatit B aşısı</h3><span class="generic vax-brand">Engerix-B</span></div>
+            <p class="vax-desc">Karaciğer iltihabı, siroz ve karaciğer kanserine yol açabilen hepatit B virüsüne karşı korur.</p>
+            <ul class="plain"><li>Genellikle 3 doz: ilk doz, 1 ay sonra ikinci doz, 6. ayda üçüncü doz</li></ul>
+        </article>
+
+        <article class="drug vax">
+            <div class="drug-head"><h3>8. Hepatit A aşısı</h3><span class="generic vax-brand">Havrix</span></div>
+            <p class="vax-desc">Kirli su ve yiyeceklerle bulaşabilen, karaciğer iltihabına neden olan hepatit A virüsüne karşı korur.</p>
+            <ul class="plain"><li>2 doz yapılır</li><li>İkinci doz genellikle ilk dozdan 6–12 ay sonra uygulanır</li></ul>
+        </article>
+
+        <article class="drug vax">
+            <div class="drug-head"><h3>9. Rotavirüs aşısı</h3><span class="generic vax-brand">Rotarix</span></div>
+            <p class="vax-desc">Bebeklerde şiddetli ishal, kusma ve sıvı kaybına neden olan rotavirüse karşı korur.</p>
+            <ul class="plain"><li>Ağızdan verilen 2 dozluk aşıdır</li><li>İlk doz 6. haftadan itibaren yapılabilir</li><li>İki doz arası en az 4 hafta; aşı 24. haftaya kadar tamamlanmalı</li></ul>
+        </article>
+
+        <article class="drug vax">
+            <div class="drug-head"><h3>10. Suçiçeği aşısı</h3><span class="generic vax-brand">Varivax</span></div>
+            <p class="vax-desc">Kaşıntılı, kabarcıklı döküntülerle görülen suçiçeği hastalığına ve komplikasyonlarına karşı korur.</p>
+            <ul class="plain"><li>9–12 aylık bebeklerde özel durumlarda en az 3 ay arayla 2 doz</li><li>12 ay – 12 yaş: en az 1 ay arayla 2 doz</li><li>13 yaş ve üzeri: 4–8 hafta arayla 2 doz</li></ul>
+        </article>
+
+        <article class="drug vax">
+            <div class="drug-head"><h3>11. KKK aşısı</h3><span class="generic vax-brand">Priorix</span></div>
+            <p class="vax-desc">Kızamık, kızamıkçık ve kabakulak hastalıklarına karşı korur.</p>
+            <ul class="plain"><li>Türkiye'de rutin dozlar 12. ve 48. aylarda, toplam 2 doz</li><li>9. ay dozu ek dozdur; rutin iki dozun yerine geçmez</li></ul>
+        </article>
+
+        <article class="drug vax">
+            <div class="drug-head"><h3>12. Tetanoz-difteri-boğmaca aşısı</h3><span class="generic vax-brand">Boostrix</span></div>
+            <p class="vax-desc">Tetanoz, difteri ve özellikle bebeklerde ağır seyredebilen boğmacaya karşı korur.</p>
+            <ul class="plain"><li>Yetişkinlerde uygun zamanda 1 doz</li><li>Tetanoz ve difteri koruması genellikle 10 yılda bir yenilenir</li><li>Gebelikte her gebelik için 1 doz Tdap önerilir</li></ul>
+        </article>
+
+        <article class="drug vax">
+            <div class="drug-head"><h3>13. Kuduz aşısı</h3><span class="generic vax-brand">Verorab</span></div>
+            <p class="vax-desc">Belirtiler başladıktan sonra neredeyse her zaman ölümcül olan kuduz hastalığına karşı korur.</p>
+            <ul class="plain"><li>Riskli hayvan temasında genellikle 4 doz</li><li>Önceden tam aşılı kişide 0. ve 3. günlerde 2 doz</li><li>Aşı ve immünoglobulin ihtiyacını sağlık kuruluşu değerlendirir</li></ul>
+        </article>
+
+        <article class="drug vax">
+            <div class="drug-head"><h3>14. RSV aşısı</h3><span class="generic vax-brand">Abrysvo</span></div>
+            <p class="vax-desc">Özellikle bebeklerde ve ileri yaştaki kişilerde ciddi solunum yolu enfeksiyonlarına yol açabilen RSV'ye karşı koruma sağlar.</p>
+            <ul class="plain"><li>Gebelikte: 24–36. gebelik haftaları arasında tek doz</li><li>18 yaş ve üzeri: risk durumuna göre tek doz</li></ul>
+        </article>
+
+        <article class="drug vax">
+            <div class="drug-head"><h3>15. Sarı humma aşısı</h3><span class="generic vax-brand">Stamaril</span></div>
+            <p class="vax-desc">Sivrisineklerle bulaşan, ağır karaciğer hastalığına ve kanamalara yol açabilen sarı hummaya karşı korur.</p>
+            <ul class="plain"><li>9 ay ve üzeri: tek doz, uzun süreli koruma</li><li>Endemik bölgeye gitmeden en az 10 gün önce</li><li>6–9 ay ve 60 yaş üstünde risk değerlendirmesiyle</li></ul>
+        </article>
+
+        <div class="info">Bu liste genel bilgi amaçlıdır; çocukların rutin aşı takvimi için Sağlık Bakanlığı güncel aşı takvimine bakın.</div>
 
         <footer>Kaynak: kişisel el yazısı notlar. Kırmızı kutulu düzeltme notları standart pediatrik ilaç kaynakları esas alınarak eklenmiştir. Hesaplamalar yalnızca bu sayfadaki doz değerleriyle yapılan aritmetiktir; mL hacmi, ilacın ampul konsantrasyonuna göre ayrıca hesaplanmalıdır. Antibiyotik bilgileri "Pediatri Notlarım" antibiyotik tablosundan; sıvı, KCFT ve TPN bilgileri servis panolarındaki listelerden alınmış; belirsiz noktalar ilaç prospektüsleriyle karşılaştırılmıştır.</footer>
     </main>
