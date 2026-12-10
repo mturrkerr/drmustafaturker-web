@@ -99,6 +99,14 @@
         .sec-h:focus-visible { outline: 3px solid #E30A17; outline-offset: 2px; }
         .sec-body { padding-top: 12px; }
         .sec-body[hidden] { display: none; }
+        .cat.mush { background: #f3e3d3; color: #7a3d10; }
+        .stepno { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: #1f3a52; color: #fff; font-size: 14px; margin-right: 6px; vertical-align: 2px; }
+        .split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+        @media (max-width: 520px) { .split { grid-template-columns: 1fr; } }
+        .lowrisk, .highrisk { border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+        .lowrisk { background: #edf6e6; border-left: 4px solid #5a9a2f; }
+        .highrisk { background: #fdecea; border-left: 4px solid #c0392b; }
+        .lowrisk .plain, .highrisk .plain { font-size: 14px; }
         .note-src { margin: -4px 0 12px; font-size: 13px; color: #6a7a87; }
         .table-wrap { overflow-x: auto; }
         .tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -188,6 +196,7 @@
                 <li><a href="#inotrop">İnotroplar</a></li>
                 <li><a href="#sik">Sık kullanılan ilaçlar</a></li>
                 <li><a href="#astim">Astım atağı tedavisi</a></li>
+                <li><a href="#mantar">Mantar zehirlenmesi</a></li>
                 <li><a href="#antibiyotik">Antibiyotikler</a></li>
                 <li><a href="#influenza">İnfluenza ve oseltamivir</a></li>
                 <li><a href="#sivi">Sıvı tedavisi</a></li>
@@ -387,6 +396,67 @@
         <article class="drug">
             <div class="drug-head"><h3>5. High-flow</h3><span class="generic">Yüksek akışlı nazal oksijen</span></div>
             <div class="info" style="margin-top:0">Yanıt yetersizse yüksek akışlı nazal oksijen tedavisi.</div>
+        </article>
+
+        <h2 id="mantar">Mantar zehirlenmesi <span class="cat mush">Çocuk acil algoritması</span></h2>
+        <p class="note-src">Kaynak: ders sunumu, "Çocuk Acil Servisi: Mantar Zehirlenmesi Akut Yönetim Algoritması".</p>
+
+        <article class="drug step">
+            <div class="drug-head"><h3><span class="stepno">1</span> İlk değerlendirme ve triyaj</h3><span class="generic"></span></div>
+            <ul class="plain">
+                <li>ABCDE stabilizasyonu, IV damar yolu</li>
+                <li><b>Kritik soru:</b> Semptom başlangıç süresi nedir?</li>
+                <li><b>Bazal lab:</b> AST, ALT, bilirubin, PT, INR, aPTT, üre/kreatinin, kan gazı</li>
+            </ul>
+            <div class="split">
+                <div class="lowrisk"><b>Semptom &lt;6 saat (düşük risk)</b>
+                    <ul class="plain">
+                        <li>Gİ irritanlar, muskarinik (atropin 0,02 mg/kg)</li>
+                        <li>Destek tedavi + aktif kömür</li>
+                        <li><i>A. smithiana</i>: 24. saatte akut böbrek hasarı riski!</li>
+                    </ul>
+                </div>
+                <div class="highrisk"><b>Semptom ≥6 saat (yüksek risk: amatoksin)</b>
+                    <ul class="plain">
+                        <li>Yalancı iyileşme fazına (24–36. saat) aldanma!</li>
+                        <li>Toksin sonucunu beklemeden tedaviye başla</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="rows" style="margin-top:10px">
+                <div class="row"><div class="label">Atropin (muskarinik)</div><div class="dose">0,02 mg/kg</div><div class="calc" data-k="0.02" data-u="mg"></div></div>
+            </div>
+            <div class="ex"><b>10 kg örneği:</b> atropin 10 × 0,02 = <b>0,2 mg</b>.</div>
+        </article>
+
+        <article class="drug step">
+            <div class="drug-head"><h3><span class="stepno">2</span> Resüsitasyon ve dekontaminasyon</h3><span class="generic"></span></div>
+            <div class="rows">
+                <div class="row"><div class="label">IV sıvı</div><div class="dose">Hedef idrar çıkışı 1–2 mL/kg/saat</div><div class="calc" data-k="1" data-k2="2" data-u="mL/saat idrar"></div></div>
+                <div class="row"><div class="label">Aktif kömür</div><div class="dose">0,5–1 g/kg (en fazla 50 g), 4–6 saatte bir tekrar</div><div class="calc" data-k="0.5" data-k2="1" data-max="50" data-u="g/doz"></div></div>
+            </div>
+            <div class="ex"><b>10 kg örneği:</b> hedef idrar <b>10–20 mL/saat</b>; aktif kömür 10 × 0,5–1 = <b>5–10 g</b>, 4–6 saatte bir.</div>
+        </article>
+
+        <article class="drug step">
+            <div class="drug-head"><h3><span class="stepno">3</span> Spesifik antidot protokolü</h3><span class="generic"></span></div>
+            <div class="rows">
+                <div class="row"><div class="label">Silibinin – yükleme</div><div class="dose">5 mg/kg IV</div><div class="calc" data-k="5" data-u="mg"></div></div>
+                <div class="row"><div class="label">Silibinin – infüzyon</div><div class="dose">20 mg/kg/gün</div><div class="calc" data-k="20" data-u="mg/gün"></div></div>
+                <div class="row"><div class="label">NAC (IV)</div><div class="dose">150 mg/kg → 50 mg/kg → 100 mg/kg</div><div class="calc" data-k="150" data-u="mg (1. doz)"></div><div class="calc" data-k="50" data-u="mg (2. doz)"></div><div class="calc" data-k="100" data-u="mg (3. doz)"></div></div>
+                <div class="row"><div class="label">Silibinin yoksa: Penisilin G</div><div class="dose">300.000–1.000.000 Ü/kg/gün</div><div class="calc" data-k="300000" data-k2="1000000" data-u="Ü/gün"></div></div>
+                <div class="row"><div class="label">Giromitrin: Piridoksin</div><div class="dose">70 mg/kg + metilen mavisi</div><div class="calc" data-k="70" data-u="mg"></div></div>
+            </div>
+            <div class="ex"><b>10 kg örneği:</b> silibinin yükleme <b>50 mg</b>, ardından <b>200 mg/gün</b> infüzyon · NAC <b>1500 mg → 500 mg → 1000 mg</b> · penisilin G <b>3–10 milyon Ü/gün</b> · piridoksin <b>700 mg</b>.</div>
+            <div class="info">Sunumda NAC basamaklarının süreleri yazmıyor; prospektüsteki standart şemada 150 mg/kg 1 saatte, 50 mg/kg 4 saatte, 100 mg/kg 16 saatte verilir. Metilen mavisinin dozu sunumda belirtilmemiş.</div>
+        </article>
+
+        <article class="drug step">
+            <div class="drug-head"><h3><span class="stepno">4</span> Dinamik izlem ve ileri tedavi</h3><span class="generic"></span></div>
+            <ul class="plain">
+                <li>6–12 saatte bir <b>ALT</b> (erken hasar) ve <b>PT/INR</b> (prognoz) takibi</li>
+                <li><b>Kötüleşme varsa:</b> plazmaferez (PE) / CRRT ve karaciğer nakli merkezi</li>
+            </ul>
         </article>
 
         <h2 id="antibiyotik">Antibiyotikler <span class="cat abx">Antibiyotik / antifungal</span></h2>
